@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: enterprise-secure-app-pqc-ingress
+  namespace: enterprise-sec-pipeline
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.3"
+    nginx.ingress.kubernetes.io/ssl-ecdh-curve: "X25519MLKEM768:X25519:secp384r1"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.supplychain.enterprise.internal
+      secretName: enterprise-app-tls-cert
+  rules:
+    - host: api.supplychain.enterprise.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: enterprise-secure-app
+                port:
+                  number: 8000
