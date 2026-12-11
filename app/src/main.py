@@ -407,3 +407,9 @@ async def post_check_typosquat(body: Dict[str, Any]) -> Dict[str, Any]:
     from src.typosquat_detector import typosquat_detector
     packages = body.get("packages", [])
     return typosquat_detector.check_dependencies(packages)
+
+@app.get("/api/v1/crypto/cbom", summary="Retrieve CycloneDX 1.6 Cryptographic Bill of Materials")
+async def get_crypto_cbom() -> Dict[str, Any]:
+    """Returns live CycloneDX 1.6 CBOM cataloging active service cryptographic primitives."""
+    from src.cbom_generator import cbom_generator
+    return cbom_generator.generate_service_cbom(service_name=SERVICE_NAME)
