@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v2beta1
+kind: PolicyException
+metadata:
+  name: time-bounded-breakglass-template
+  namespace: enterprise-sec-pipeline
+  annotations:
+    security.enterprise.io/approval-ticket: "SEC-EXEMPT-000"
+    security.enterprise.io/expires-at: "2026-12-25T00:00:00Z"
+spec:
+  exceptions:
+    - policyName: require-cbom-attestation
+      ruleNames:
+        - verify-cbom-predicate
+  match:
+    any:
+      - resources:
+          kinds:
+            - Pod
+          namespaces:
+            - enterprise-sec-pipeline
+          names:
+            - "emergency-diagnostic-*"
