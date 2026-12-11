@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-service-external-ips
+  annotations:
+    policies.kyverno.io/title: Disallow Service ExternalIPs (CVE-2020-8554)
+    policies.kyverno.io/category: Network Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Disallows arbitrary externalIPs on Kubernetes Services to prevent cluster MITM traffic interception.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-no-external-ips
+      match:
+        any:
+          - resources:
+              kinds:
+                - Service
+      validate:
+        message: "Service spec.externalIPs is strictly prohibited to mitigate MITM spoofing."
+        pattern:
+          spec:
+            X(externalIPs): null
