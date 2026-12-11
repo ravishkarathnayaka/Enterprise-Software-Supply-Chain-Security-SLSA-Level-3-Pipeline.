@@ -1,0 +1,14 @@
+rules:
+  - id: subprocess-shell-true-injection
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.run(..., shell=True, ...)
+          - pattern: subprocess.Popen(..., shell=True, ...)
+          - pattern: subprocess.call(..., shell=True, ...)
+    message: "Executing subprocess with shell=True enables OS command injection. Pass an explicit argument list instead."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+      category: security
+      technology: [python]
