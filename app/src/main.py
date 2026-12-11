@@ -400,3 +400,10 @@ async def post_assess_pqc(body: Dict[str, Any]) -> Dict[str, Any]:
     from src.pqc_evaluator import pqc_evaluator
     algorithms = body.get("algorithms", [])
     return pqc_evaluator.assess_algorithms(algorithms)
+
+@app.post("/api/v1/dependencies/typosquat/check", summary="Screen Dependencies for Typosquatting")
+async def post_check_typosquat(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Screens candidate dependency package names for typosquatting edit-distance anomalies."""
+    from src.typosquat_detector import typosquat_detector
+    packages = body.get("packages", [])
+    return typosquat_detector.check_dependencies(packages)
