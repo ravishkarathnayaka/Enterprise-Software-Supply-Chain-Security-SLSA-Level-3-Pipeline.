@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-emptydir-size-limit
+  annotations:
+    policies.kyverno.io/title: Require Size Limit on EmptyDir Volumes
+    policies.kyverno.io/category: Denial of Service Prevention
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      All emptyDir volumes must specify sizeLimit to prevent ephemeral disk exhaustion.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-emptydir-sizelimit
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "emptyDir volumes must define a bounded sizeLimit."
+        pattern:
+          spec:
+            =(volumes):
+              - =(emptyDir):
+                  sizeLimit: "?*"
