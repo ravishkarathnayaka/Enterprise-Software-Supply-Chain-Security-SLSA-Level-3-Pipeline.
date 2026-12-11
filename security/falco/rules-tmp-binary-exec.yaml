@@ -1,0 +1,9 @@
+# Falco Execution of Dropper Binaries from Ephemeral Mounts
+- rule: Binary Executed From Ephemeral Temp Directory
+  desc: Detect binary execution originating from /tmp or /dev/shm inside container
+  condition: >
+    spawned_process and container and (proc.exepath startswith "/tmp/" or proc.exepath startswith "/dev/shm/")
+  output: >
+    Dropper binary executed from temporary mount (user=%user.name exe=%proc.exepath container=%container.name)
+  priority: CRITICAL
+  tags: [runtime, dropper, container_drift]
