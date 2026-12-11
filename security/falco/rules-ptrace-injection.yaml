@@ -1,0 +1,9 @@
+# Falco Process Memory Injection & ptrace Detection
+- rule: Container Process Memory Inspection via Ptrace
+  desc: Detect ptrace attachment or memory injection attempts inside container workloads
+  condition: >
+    evt.type = ptrace and container and evt.dir = >
+  output: >
+    Unauthorized ptrace syscall detected in container (user=%user.name proc=%proc.name container=%container.name)
+  priority: CRITICAL
+  tags: [runtime, memory_injection, ebpf]
