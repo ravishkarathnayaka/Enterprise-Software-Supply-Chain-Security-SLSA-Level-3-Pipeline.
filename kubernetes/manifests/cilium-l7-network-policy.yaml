@@ -1,0 +1,27 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: l7-http-api-allowlist
+  namespace: enterprise-sec-pipeline
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: enterprise-secure-app
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/component: ingress-gateway
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/healthz"
+              - method: "GET"
+                path: "/readyz"
+              - method: "GET"
+                path: "/api/v1/.*"
+              - method: "POST"
+                path: "/api/v1/.*"
