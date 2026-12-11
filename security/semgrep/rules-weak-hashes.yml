@@ -1,0 +1,13 @@
+rules:
+  - id: prohibited-weak-hash-algorithm
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+    message: "MD5 and SHA-1 are cryptographically broken and prohibited by CBOM policy. Use SHA-256 or SHA-384."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-328: Use of Weak Hash"
+      category: security
+      technology: [python]
