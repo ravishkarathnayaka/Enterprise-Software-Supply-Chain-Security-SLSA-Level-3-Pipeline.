@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sigstore-trusted-root-bundle
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  trusted_root.json: |
+    {
+      "mediaType": "application/vnd.dev.sigstore.trustedroot+json;version=0.1",
+      "tlogs": [
+        {
+          "baseUrl": "https://rekor.sigstore.dev",
+          "hashAlgorithm": "SHA2_256"
+        }
+      ],
+      "certificateAuthorities": [
+        {
+          "uri": "https://fulcio.sigstore.dev"
+        }
+      ]
+    }
