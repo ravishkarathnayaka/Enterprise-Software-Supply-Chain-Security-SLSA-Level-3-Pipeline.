@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-cbom-attestation
+  annotations:
+    policies.kyverno.io/title: Verify CycloneDX CBOM Attestation
+    policies.kyverno.io/category: Post-Quantum & Cryptographic Governance
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Ensures production images carry a signed CycloneDX 1.6 CBOM attestation free of deprecated algorithms.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-cbom-predicate
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/ravishkarathnayaka/enterprise-secure-app:*"
+          attestations:
+            - predicateType: https://cyclonedx.org/cbom/v1.6
+              conditions:
+                - all:
+                    - key: "{{ deprecatedAlgorithmsCount }}"
+                      operator: Equals
+                      value: 0
