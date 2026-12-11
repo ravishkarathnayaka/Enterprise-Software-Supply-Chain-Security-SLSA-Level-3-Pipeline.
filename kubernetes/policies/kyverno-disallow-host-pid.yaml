@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-host-pid
+  annotations:
+    policies.kyverno.io/title: Disallow Host PID Namespace
+    policies.kyverno.io/category: Pod Security Standards (Baseline)
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Sharing the host PID namespace exposes all node processes to compromised containers.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-no-hostpid
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Sharing the host PID namespace (hostPID: true) is strictly disallowed."
+        pattern:
+          spec:
+            =(hostPID): false
