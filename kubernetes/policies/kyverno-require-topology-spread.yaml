@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-topology-spread
+  annotations:
+    policies.kyverno.io/title: Require Pod Topology Spread Constraints
+    policies.kyverno.io/category: High Availability & Resilience
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Production Deployments must specify topologySpreadConstraints across availability zones.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: check-topology-spread
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Production Deployments must define topologySpreadConstraints."
+        pattern:
+          spec:
+            template:
+              spec:
+                topologySpreadConstraints:
+                  - maxSkew: "<=1"
+                    topologyKey: "?*"
