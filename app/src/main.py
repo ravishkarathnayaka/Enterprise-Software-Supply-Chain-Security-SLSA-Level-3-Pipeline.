@@ -393,3 +393,10 @@ async def post_attest_enclave(body: Dict[str, Any]) -> Dict[str, Any]:
     pcr0 = body.get("pcr0", "")
     data = body.get("user_data", "")
     return enclave_validator.validate_quote(eid, pcr0, data)
+
+@app.post("/api/v1/crypto/pqc/assess", summary="Assess Post-Quantum Cryptographic Readiness")
+async def post_assess_pqc(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Evaluates declared cryptographic primitives against NIST FIPS 203/204/205 standards."""
+    from src.pqc_evaluator import pqc_evaluator
+    algorithms = body.get("algorithms", [])
+    return pqc_evaluator.assess_algorithms(algorithms)
