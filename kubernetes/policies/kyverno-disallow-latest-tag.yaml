@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow Mutable Latest Image Tag
+    policies.kyverno.io/category: Supply Chain Integrity
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Mutable :latest tags break deployment reproducibility and enable registry tag-swap attacks.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-no-latest-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Using the mutable ':latest' image tag is forbidden. Pin an immutable digest."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"
