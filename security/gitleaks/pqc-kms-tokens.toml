@@ -1,0 +1,14 @@
+# Gitleaks Rules for KMS Signing Material and HSM Session Tokens
+[[rules]]
+id = "kms-pqc-private-key-header"
+description = "PEM Encoded Post-Quantum ML-DSA Private Key Block"
+regex = '''-----BEGIN ML-DSA PRIVATE KEY-----'''
+secretGroup = 0
+keywords = ["BEGIN ML-DSA PRIVATE KEY"]
+
+[[rules]]
+id = "hsm-pkcs11-pin-literal"
+description = "Hardcoded PKCS#11 HSM PIN Assignment"
+regex = '''(?i)(?:hsm_pin|pkcs11_pin)[\s]*[=:][\s]*['"][a-zA-Z0-9_\-]{8,32}['"]'''
+secretGroup = 0
+keywords = ["hsm_pin", "pkcs11_pin"]
