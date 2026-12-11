@@ -1,0 +1,11 @@
+# Trivy CycloneDX 1.6 SBOM and Cryptographic Asset Scan Configuration
+format: cyclonedx
+severity:
+  - CRITICAL
+  - HIGH
+scanners:
+  - vuln
+  - secret
+  - misconfig
+  - license
+exit-code: 1
