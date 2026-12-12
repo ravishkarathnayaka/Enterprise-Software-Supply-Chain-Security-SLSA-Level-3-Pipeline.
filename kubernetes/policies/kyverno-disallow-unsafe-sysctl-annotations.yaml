@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-unsafe-sidecar-annotations
+  annotations:
+    policies.kyverno.io/title: Disallow Service Mesh Sidecar Bypass Annotations
+    policies.kyverno.io/category: Service Mesh Hardening
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Blocks traffic.sidecar.istio.io/excludeOutboundPorts annotations that bypass mTLS inspection.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-sidecar-exclude-annotations
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Sidecar traffic exclusion annotations are forbidden in restricted namespaces."
+        pattern:
+          metadata:
+            =(annotations):
+              X(traffic.sidecar.istio.io/excludeOutboundPorts): null
+              X(traffic.sidecar.istio.io/excludeOutboundIPRanges): null
