@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-hostpath-volumes
+  annotations:
+    policies.kyverno.io/title: Disallow HostPath Volume Mounts
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      HostPath mounts allow container breakout and direct access to node credentials and containerd sockets.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-hostpath-volume
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "hostPath volumes are strictly forbidden."
+        pattern:
+          spec:
+            =(volumes):
+              - X(hostPath): null
