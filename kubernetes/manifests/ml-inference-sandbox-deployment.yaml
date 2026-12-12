@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-ml-verifier
+  namespace: enterprise-sec-pipeline
+  labels:
+    app.kubernetes.io/name: enterprise-ml-verifier
+    workload: ml-inference
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: enterprise-ml-verifier
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: enterprise-ml-verifier
+        workload: ml-inference
+    spec:
+      runtimeClassName: gvisor-sandbox
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: inference
+          image: ghcr.io/ravishkarathnayaka/enterprise-ml-verifier@sha256:2222222222222222222222222222222222222222222222222222222222222222
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 256Mi
