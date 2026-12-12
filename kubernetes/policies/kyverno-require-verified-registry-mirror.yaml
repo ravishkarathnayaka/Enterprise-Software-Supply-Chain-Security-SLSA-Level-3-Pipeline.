@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-verified-registry-mirror
+  annotations:
+    policies.kyverno.io/title: Restrict Container Pulls to Approved Private Registries
+    policies.kyverno.io/category: Supply Chain Registry Governance
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      All production pods must pull container images exclusively from approved golden registries.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-approved-registries
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Images must originate from ghcr.io/ravishkarathnayaka/* or mirror.enterprise.internal/*."
+        pattern:
+          spec:
+            containers:
+              - image: "ghcr.io/ravishkarathnayaka/* | mirror.enterprise.internal/*"
