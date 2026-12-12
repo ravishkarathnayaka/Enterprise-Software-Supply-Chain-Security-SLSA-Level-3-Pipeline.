@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolate-ml-inference-workloads
+  namespace: enterprise-sec-pipeline
+spec:
+  podSelector:
+    matchLabels:
+      workload: ml-inference
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: enterprise-secure-app
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []
