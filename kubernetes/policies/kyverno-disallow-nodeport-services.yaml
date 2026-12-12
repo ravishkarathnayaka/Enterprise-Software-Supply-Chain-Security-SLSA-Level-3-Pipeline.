@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-nodeport-services
+  annotations:
+    policies.kyverno.io/title: Disallow NodePort Service Exposure
+    policies.kyverno.io/category: Network Security
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Services must not expose NodePort endpoints bypassing TLS ingress gateways.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-no-nodeport
+      match:
+        any:
+          - resources:
+              kinds:
+                - Service
+      validate:
+        message: "Service type NodePort is prohibited. Expose workloads via TLS Ingress."
+        pattern:
+          spec:
+            =(type): "!NodePort"
