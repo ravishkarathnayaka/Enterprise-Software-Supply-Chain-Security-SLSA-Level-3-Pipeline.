@@ -429,3 +429,12 @@ async def post_audit_mesh_mtls(body: Dict[str, Any]) -> Dict[str, Any]:
     """Audits PeerAuthentication and AuthorizationPolicy manifests for STRICT mTLS."""
     from src.mesh_mtls_auditor import mesh_mtls_auditor
     return mesh_mtls_auditor.audit_policy(body)
+
+@app.post("/api/v1/oci/referrers/validate", summary="Validate OCI 1.1 Referrer Artifacts")
+async def post_validate_oci_referrers(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Validates OCI 1.1 referrer subject bindings and required supply chain artifact types."""
+    from src.oci_referrer_validator import oci_referrer_validator
+    return oci_referrer_validator.validate_referrers(
+        subject_digest=body.get("subject_digest", ""),
+        referrers=body.get("referrers", []),
+    )
