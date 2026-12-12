@@ -423,3 +423,9 @@ async def post_verify_ml_model(body: Dict[str, Any]) -> Dict[str, Any]:
         expected_sha256=body.get("expected_sha256", ""),
         actual_sha256=body.get("actual_sha256", ""),
     )
+
+@app.post("/api/v1/mesh/mtls/audit", summary="Audit Service Mesh mTLS Policy Compliance")
+async def post_audit_mesh_mtls(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Audits PeerAuthentication and AuthorizationPolicy manifests for STRICT mTLS."""
+    from src.mesh_mtls_auditor import mesh_mtls_auditor
+    return mesh_mtls_auditor.audit_policy(body)
