@@ -1,0 +1,11 @@
+apiVersion: cosign.sigstore.dev/v1alpha1
+kind: OCIReferrersVerificationPolicy
+metadata:
+  name: require-oci-1-1-referrers
+spec:
+  ociSpecVersion: "1.1"
+  requiredArtifactTypes:
+    - "application/vnd.in-toto+json"
+    - "application/vnd.cyclonedx+json"
+    - "application/vnd.dev.sigstore.bundle+json;version=0.3"
+  failClosedOnMissingReferrer: true
