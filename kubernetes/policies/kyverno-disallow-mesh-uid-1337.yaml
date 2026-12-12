@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-mesh-proxy-uid-1337
+  annotations:
+    policies.kyverno.io/title: Disallow Service Mesh Proxy Reserved UID 1337
+    policies.kyverno.io/category: Service Mesh Hardening
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Application containers must not specify UID 1337 to prevent bypassing Envoy iptables interception.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-not-uid-1337
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Application containers are forbidden from running as reserved mesh proxy UID 1337."
+        pattern:
+          spec:
+            containers:
+              - =(securityContext):
+                  =(runAsUser): "!=1337"
