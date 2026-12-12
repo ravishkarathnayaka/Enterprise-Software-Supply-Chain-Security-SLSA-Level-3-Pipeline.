@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-deployment-replicas-ha
+  annotations:
+    policies.kyverno.io/title: Require High Availability Replica Count
+    policies.kyverno.io/category: Operational Resilience
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Production Deployments must maintain at least 2 replicas for zero-downtime key rotations.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: validate-ha-replicas
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Production Deployments should declare spec.replicas >= 2."
+        pattern:
+          spec:
+            replicas: ">=2"
