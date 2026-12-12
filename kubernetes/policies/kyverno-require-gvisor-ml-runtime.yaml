@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-gvisor-ml-runtime
+  annotations:
+    policies.kyverno.io/title: Require gVisor Sandbox for ML Inference Workloads
+    policies.kyverno.io/category: AI/ML Runtime Isolation
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Pods labeled workload=ml-inference must execute under the gvisor-sandbox RuntimeClass.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-gvisor-runtimeclass
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  workload: ml-inference
+      validate:
+        message: "ML inference pods must set spec.runtimeClassName to gvisor-sandbox."
+        pattern:
+          spec:
+            runtimeClassName: "gvisor-sandbox"
