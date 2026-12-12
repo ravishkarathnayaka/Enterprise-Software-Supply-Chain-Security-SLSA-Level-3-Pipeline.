@@ -1,0 +1,33 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-ml-model-attestation
+  annotations:
+    policies.kyverno.io/title: Verify Signed ML-BOM Attestation
+    policies.kyverno.io/category: AI/ML Supply Chain Security
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      Ensures inference container images carry a verified CycloneDX ML-BOM attestation with safetensors weights.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-mlbom-predicate
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  workload: ml-inference
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/ravishkarathnayaka/enterprise-ml-*:*"
+          attestations:
+            - predicateType: https://cyclonedx.org/mlbom/v1.6
+              conditions:
+                - all:
+                    - key: "{{ serialization.format }}"
+                      operator: Equals
+                      value: "safetensors"
