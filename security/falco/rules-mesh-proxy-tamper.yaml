@@ -1,0 +1,9 @@
+# Falco Service Mesh Proxy Tampering & Iptables Manipulation Detection
+- rule: Unauthorized Iptables Modification Inside Pod
+  desc: Detect attempts to alter netfilter or iptables rules to bypass Service Mesh sidecar proxy
+  condition: >
+    spawned_process and container and proc.name in (iptables, iptables-nft, nft, ip6tables)
+  output: >
+    Service Mesh bypass attempt via netfilter tool (user=%user.name command=%proc.cmdline container=%container.name)
+  priority: CRITICAL
+  tags: [service_mesh, network, tamper]
