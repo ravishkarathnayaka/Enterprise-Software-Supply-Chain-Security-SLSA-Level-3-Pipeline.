@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: worm-audit-bundle-exporter
+  namespace: enterprise-sec-pipeline
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: enterprise-app-sa
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          containers:
+            - name: exporter
+              image: ghcr.io/ravishkarathnayaka/enterprise-secure-app@sha256:1111111111111111111111111111111111111111111111111111111111111111
+              command: ["python3", "-m", "src.forensic_snapshot"]
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
