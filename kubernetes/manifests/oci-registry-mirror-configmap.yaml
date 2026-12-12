@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oci-registry-mirror-topology
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  mirrors.json: |
+    {
+      "primary": "ghcr.io/ravishkarathnayaka",
+      "secondary_mirrors": [
+        "mirror-us-east.enterprise.internal/supplychain",
+        "mirror-eu-central.enterprise.internal/supplychain"
+      ],
+      "oci_referrers_api": "v1.1",
+      "preserve_digest": true
+    }
