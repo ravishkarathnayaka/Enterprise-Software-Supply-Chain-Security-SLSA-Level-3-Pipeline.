@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mesh-and-mlbom-security-alerts
+  namespace: monitoring
+  labels:
+    role: alert-rules
+spec:
+  groups:
+    - name: mesh-and-mlbom.rules
+      rules:
+        - alert: MeshRootCAExpiringSoon
+          expr: (istio_citadel_root_cert_expiry_timestamp - time()) < 604800
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Service Mesh root CA certificate expires in less than 7 days"
+        - alert: UnsafeModelFormatAttempted
+          expr: increase(ml_model_verification_rejected_total{reason="unsafe_format"}[5m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Blocked attempt to load non-safetensors AI/ML model checkpoint"
