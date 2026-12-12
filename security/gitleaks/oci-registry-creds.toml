@@ -1,0 +1,14 @@
+# Gitleaks Rules for OCI Container Registry Credentials and Docker Config Auth
+[[rules]]
+id = "docker-config-auth-blob"
+description = "Hardcoded Base64 Docker Registry Auth Entry"
+regex = '''(?i)"auth"\s*:\s*"[a-zA-Z0-9+/=]{24,}"'''
+secretGroup = 0
+keywords = ["\"auth\""]
+
+[[rules]]
+id = "oci-mirror-pull-token"
+description = "Enterprise Private OCI Mirror Pull Token"
+regex = '''(?i)(?:oci_mirror_token|registry_pull_secret)[\s]*[=:][\s]*['"][a-zA-Z0-9_\-]{32,64}['"]'''
+secretGroup = 0
+keywords = ["oci_mirror_token", "registry_pull_secret"]
