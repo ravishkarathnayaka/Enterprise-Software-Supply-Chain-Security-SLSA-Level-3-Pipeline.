@@ -1,0 +1,10 @@
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: enforce-strict-mtls
+  namespace: enterprise-sec-pipeline
+  labels:
+    app.kubernetes.io/part-of: enterprise-supply-chain
+spec:
+  mtls:
+    mode: STRICT
