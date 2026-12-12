@@ -1,0 +1,12 @@
+rules:
+  - id: unsafe-torch-load-without-weights-only
+    patterns:
+      - pattern: torch.load($PATH, ...)
+      - pattern-not: torch.load($PATH, ..., weights_only=True, ...)
+    message: "torch.load without weights_only=True executes arbitrary pickle code. Use safetensors or weights_only=True."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      category: security
+      technology: [python, ml]
