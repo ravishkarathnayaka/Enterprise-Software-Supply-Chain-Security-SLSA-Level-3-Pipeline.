@@ -413,3 +413,13 @@ async def get_crypto_cbom() -> Dict[str, Any]:
     """Returns live CycloneDX 1.6 CBOM cataloging active service cryptographic primitives."""
     from src.cbom_generator import cbom_generator
     return cbom_generator.generate_service_cbom(service_name=SERVICE_NAME)
+
+@app.post("/api/v1/ml/model/verify", summary="Verify AI/ML Model Format and Weight Integrity")
+async def post_verify_ml_model(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Verifies safe tensor format and constant-time SHA-256 weight digest match."""
+    from src.ml_model_verifier import ml_model_verifier
+    return ml_model_verifier.verify_model(
+        filename=body.get("filename", ""),
+        expected_sha256=body.get("expected_sha256", ""),
+        actual_sha256=body.get("actual_sha256", ""),
+    )
