@@ -1,0 +1,13 @@
+rules:
+  - id: jwt-unverified-signature-decode
+    patterns:
+      - pattern-either:
+          - pattern: jwt.decode(..., options={"verify_signature": False}, ...)
+          - pattern: jwt.decode(..., verify=False, ...)
+    message: "Decoding JWT tokens without cryptographic signature verification enables identity spoofing."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      category: security
+      technology: [python]
