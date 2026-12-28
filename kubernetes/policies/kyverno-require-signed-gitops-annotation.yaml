@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-signed-gitops-annotation
+  annotations:
+    policies.kyverno.io/title: Require GitOps Provenance Tracking Labels
+    policies.kyverno.io/category: GitOps Governance
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Ensures production Deployments carry GitOps reconciliation provenance metadata.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: check-gitops-tracking
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Production Deployments must carry argocd.argoproj.io/tracking-id or flux metadata."
+        pattern:
+          metadata:
+            annotations:
+              gitops.enterprise.io/signed-commit: "?*"
