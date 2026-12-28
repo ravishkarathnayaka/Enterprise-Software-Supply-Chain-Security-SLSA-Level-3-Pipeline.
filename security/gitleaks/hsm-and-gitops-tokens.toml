@@ -1,0 +1,14 @@
+# Gitleaks Rules for GitOps Controller Tokens and HSM Partition Secrets
+[[rules]]
+id = "argocd-auth-token-literal"
+description = "Hardcoded ArgoCD API Bearer Token"
+regex = '''(?i)(?:argocd_auth_token|argocd_token)[\s]*[=:][\s]*['"][a-zA-Z0-9_\-\.]{40,128}['"]'''
+secretGroup = 0
+keywords = ["argocd_auth_token", "argocd_token"]
+
+[[rules]]
+id = "flux-webhook-hmac-secret"
+description = "Hardcoded Flux Receiver Webhook HMAC Token"
+regex = '''(?i)(?:flux_webhook_token|receiver_hmac_key)[\s]*[=:][\s]*['"][a-zA-Z0-9_\-]{32,64}['"]'''
+secretGroup = 0
+keywords = ["flux_webhook_token", "receiver_hmac_key"]
