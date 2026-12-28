@@ -444,3 +444,9 @@ async def post_verify_gitops(body: Dict[str, Any]) -> Dict[str, Any]:
     """Verifies GitOps sync payload commit signatures, branch ref, and self-heal policy."""
     from src.gitops_verifier import gitops_verifier
     return gitops_verifier.verify_sync(body)
+
+@app.post("/api/v1/wasm/sandbox/validate", summary="Validate Wasm WASI Sandbox Policy")
+async def post_validate_wasm_sandbox(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Validates WebAssembly module fuel limits, memory ceilings, and digest pinning."""
+    from src.wasm_sandbox_validator import wasm_sandbox_validator
+    return wasm_sandbox_validator.validate_config(body)
