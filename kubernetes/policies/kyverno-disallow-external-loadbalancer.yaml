@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-public-loadbalancer-service
+  annotations:
+    policies.kyverno.io/title: Disallow Public LoadBalancer Services in App Namespace
+    policies.kyverno.io/category: Network Perimeter Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Application namespaces must expose services solely via internal ClusterIP and TLS Ingress.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-loadbalancer-type
+      match:
+        any:
+          - resources:
+              kinds:
+                - Service
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Service type LoadBalancer is disallowed; route traffic through managed TLS Ingress."
+        pattern:
+          spec:
+            =(type): "!LoadBalancer"
