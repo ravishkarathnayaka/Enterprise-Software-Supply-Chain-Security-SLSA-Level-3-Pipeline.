@@ -1,0 +1,14 @@
+rules:
+  - id: tls-certificate-verification-disabled
+    patterns:
+      - pattern-either:
+          - pattern: requests.get(..., verify=False, ...)
+          - pattern: requests.post(..., verify=False, ...)
+          - pattern: httpx.Client(..., verify=False, ...)
+    message: "Disabling TLS certificate verification exposes supply chain API calls to MITM interception."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-295: Improper Certificate Validation"
+      category: security
+      technology: [python]
