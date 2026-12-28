@@ -438,3 +438,9 @@ async def post_validate_oci_referrers(body: Dict[str, Any]) -> Dict[str, Any]:
         subject_digest=body.get("subject_digest", ""),
         referrers=body.get("referrers", []),
     )
+
+@app.post("/api/v1/gitops/verify", summary="Verify Signed GitOps Reconciliation Payload")
+async def post_verify_gitops(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Verifies GitOps sync payload commit signatures, branch ref, and self-heal policy."""
+    from src.gitops_verifier import gitops_verifier
+    return gitops_verifier.verify_sync(body)
