@@ -450,3 +450,9 @@ async def post_validate_wasm_sandbox(body: Dict[str, Any]) -> Dict[str, Any]:
     """Validates WebAssembly module fuel limits, memory ceilings, and digest pinning."""
     from src.wasm_sandbox_validator import wasm_sandbox_validator
     return wasm_sandbox_validator.validate_config(body)
+
+@app.post("/api/v1/vex/validate", summary="Validate OpenVEX v0.2.0 Exploitability Statement")
+async def post_validate_vex(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Validates OpenVEX v0.2.0 statement schema and mandatory reachability justifications."""
+    from src.vex_reachability import vex_reachability_validator
+    return vex_reachability_validator.validate_statement(body)
