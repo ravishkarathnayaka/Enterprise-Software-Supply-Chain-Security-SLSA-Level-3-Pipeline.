@@ -1,0 +1,10 @@
+# Falco Kubernetes ServiceAccount Token Read Exfiltration Detection
+- rule: Unexpected Read of Projected ServiceAccount Token
+  desc: Detect interactive shells or curl utilities reading mounted Kubernetes ServiceAccount tokens
+  condition: >
+    open_read and container and fd.name startswith "/var/run/secrets/kubernetes.io/serviceaccount/"
+    and proc.name in (sh, bash, curl, wget, nc)
+  output: >
+    Suspicious ServiceAccount token access from shell/network tool (proc=%proc.name file=%fd.name container=%container.name)
+  priority: CRITICAL
+  tags: [secret_zero, credentials, kubernetes]
