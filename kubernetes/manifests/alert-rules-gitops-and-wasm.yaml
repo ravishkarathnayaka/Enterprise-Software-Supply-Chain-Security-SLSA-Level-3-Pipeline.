@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gitops-and-wasm-security-alerts
+  namespace: monitoring
+  labels:
+    role: alert-rules
+spec:
+  groups:
+    - name: gitops-and-wasm.rules
+      rules:
+        - alert: GitOpsOutOfSyncPersistent
+          expr: argocd_app_info{sync_status="OutOfSync"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Cluster state diverged from cryptographically signed GitOps source"
+        - alert: WasmFuelExhaustionTrapSpike
+          expr: increase(wasm_sandbox_fuel_traps_total[5m]) > 10
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Elevated WebAssembly fuel exhaustion traps indicating possible DoS probe"
