@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: mutate-fips-crypto-mode
+  annotations:
+    policies.kyverno.io/title: Inject FIPS 140-3 OpenSSL Provider Flag
+    policies.kyverno.io/category: Cryptographic Compliance
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Mutates production containers to enable OPENSSL_FIPS=1 compliance mode by default.
+spec:
+  rules:
+    - name: inject-openssl-fips-env
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      mutate:
+        patchStrategicMerge:
+          spec:
+            containers:
+              - (name): "*"
+                env:
+                  - name: OPENSSL_FIPS
+                    value: "1"
