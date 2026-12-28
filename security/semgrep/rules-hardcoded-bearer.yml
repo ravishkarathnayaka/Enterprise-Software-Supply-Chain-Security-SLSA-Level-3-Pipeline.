@@ -1,0 +1,12 @@
+rules:
+  - id: hardcoded-authorization-bearer-header
+    patterns:
+      - pattern: |
+          {"Authorization": "Bearer ..."}
+    message: "Hardcoded Authorization Bearer tokens violate Secret-Zero standards. Acquire ephemeral OIDC tokens at runtime."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      category: security
+      technology: [python]
