@@ -1,0 +1,10 @@
+apiVersion: cosign.sigstore.dev/v1alpha1
+kind: WasmModuleVerificationPolicy
+metadata:
+  name: verify-signed-wasm-oci-modules
+spec:
+  mediaType: "application/vnd.wasm.content.layer.v1+wasm"
+  requireKeylessOIDC: true
+  requireRekorInclusion: true
+  allowedIssuers:
+    - "https://token.actions.githubusercontent.com"
