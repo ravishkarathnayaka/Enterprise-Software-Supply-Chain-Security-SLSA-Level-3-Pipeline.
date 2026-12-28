@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-wasm-runtimeclass
+  annotations:
+    policies.kyverno.io/title: Require Wasmtime RuntimeClass for Wasm Workloads
+    policies.kyverno.io/category: WebAssembly Isolation
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Pods labeled workload=wasm-policy must declare spec.runtimeClassName=wasmtime-sandbox.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-wasmtime-runtime
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  workload: wasm-policy
+      validate:
+        message: "Wasm policy workloads must specify runtimeClassName: wasmtime-sandbox."
+        pattern:
+          spec:
+            runtimeClassName: "wasmtime-sandbox"
