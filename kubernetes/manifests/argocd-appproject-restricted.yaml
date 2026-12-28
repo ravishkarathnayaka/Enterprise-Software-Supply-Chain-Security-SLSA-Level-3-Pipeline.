@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: enterprise-restricted
+  namespace: argocd
+spec:
+  description: Least-privilege GitOps project for enterprise SLSA Level 3 workloads
+  sourceRepos:
+    - https://github.com/ravishkarathnayaka/Enterprise-Software-Supply-Chain-Security-SLSA-Level-3-Pipeline..git
+  destinations:
+    - namespace: enterprise-sec-pipeline
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  signatureKeys:
+    - keyID: 4AEE18F83AFDEB23
