@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-openvex-attestation
+  annotations:
+    policies.kyverno.io/title: Verify Signed OpenVEX v0.2.0 Attestation
+    policies.kyverno.io/category: Vulnerability Exploitability Governance
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Verifies attached OpenVEX exploitability attestations carry zero unmitigated affected critical findings.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-openvex-predicate
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/ravishkarathnayaka/enterprise-secure-app:*"
+          attestations:
+            - predicateType: https://openvex.dev/ns/v0.2.0
+              conditions:
+                - all:
+                    - key: "{{ statements[?status=='affected'] | length(@) }}"
+                      operator: Equals
+                      value: 0
