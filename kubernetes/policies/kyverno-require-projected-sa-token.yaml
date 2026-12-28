@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: enforce-short-lived-projected-tokens
+  annotations:
+    policies.kyverno.io/title: Enforce Short-Lived Projected ServiceAccount Tokens
+    policies.kyverno.io/category: Secret-Zero Identity
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Projected serviceAccountToken volumes must configure expirationSeconds <= 3600.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-projected-token-ttl
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Projected serviceAccountToken expirationSeconds must not exceed 3600 seconds."
+        pattern:
+          spec:
+            =(volumes):
+              - =(projected):
+                  sources:
+                    - =(serviceAccountToken):
+                        expirationSeconds: "<=3600"
