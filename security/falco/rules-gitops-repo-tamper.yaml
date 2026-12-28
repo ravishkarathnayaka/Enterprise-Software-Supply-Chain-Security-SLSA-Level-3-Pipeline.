@@ -1,0 +1,9 @@
+# Falco GitOps Repo-Server Cache Tampering Detection
+- rule: Unauthorized Modification in GitOps Repo Cache
+  desc: Detect unexpected binary or manifest writes inside ArgoCD/Flux working directory
+  condition: >
+    open_write and container and container.name contains "repo-server" and not proc.name in (argocd-repo-server, git)
+  output: >
+    Suspicious write inside GitOps repo-server cache (user=%user.name proc=%proc.name file=%fd.name)
+  priority: CRITICAL
+  tags: [gitops, integrity, runtime]
