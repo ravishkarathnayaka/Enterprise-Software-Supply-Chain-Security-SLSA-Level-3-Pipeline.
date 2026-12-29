@@ -486,3 +486,12 @@ async def post_run_policy_mutation() -> Dict[str, Any]:
     """Executes synthetic security mutation tests to verify 100% admission policy kill-rate."""
     from src.policy_mutator import policy_mutation_runner
     return policy_mutation_runner.run_mutation_suite()
+
+@app.post("/api/v1/credentials/ttl/check", summary="Check Ephemeral Credential TTL Policy")
+async def post_check_credential_ttl(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Checks whether requested credential lifetime conforms to Secret-Zero TTL ceilings."""
+    from src.ttl_enforcer import ttl_enforcer
+    return ttl_enforcer.check_ttl(
+        credential_class=body.get("credential_class", ""),
+        ttl_seconds=int(body.get("ttl_seconds", 0)),
+    )
