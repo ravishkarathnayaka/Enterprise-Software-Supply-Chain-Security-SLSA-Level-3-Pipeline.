@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: admission-policy-mutation-suite
+  namespace: enterprise-sec-pipeline
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: enterprise-app-sa
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          containers:
+            - name: mutator
+              image: ghcr.io/ravishkarathnayaka/enterprise-secure-app@sha256:5555555555555555555555555555555555555555555555555555555555555555
+              command: ["python3", "-m", "src.policy_mutator"]
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
