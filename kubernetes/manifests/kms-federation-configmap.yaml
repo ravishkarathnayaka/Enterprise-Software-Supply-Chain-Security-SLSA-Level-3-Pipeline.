@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kms-signing-federation
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  federation.json: |
+    {
+      "sla_max_latency_ms": 500,
+      "require_fips_140_3": true,
+      "providers": [
+        {"name": "aws-kms-primary", "region": "us-east-1", "priority": 1},
+        {"name": "gcp-kms-secondary", "region": "europe-west1", "priority": 2},
+        {"name": "vault-hsm-tertiary", "region": "ap-southeast-1", "priority": 3}
+      ]
+    }
