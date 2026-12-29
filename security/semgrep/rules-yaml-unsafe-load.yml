@@ -1,0 +1,14 @@
+rules:
+  - id: pyyaml-unsafe-loader-execution
+    patterns:
+      - pattern-either:
+          - pattern: yaml.load($DATA)
+          - pattern: yaml.load($DATA, Loader=yaml.Loader)
+          - pattern: yaml.load($DATA, Loader=yaml.UnsafeLoader)
+    message: "PyYAML unsafe loading enables arbitrary Python object instantiation. Use yaml.safe_load()."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      category: security
+      technology: [python]
