@@ -1,0 +1,35 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-slsa-v1-1-buildtype
+  annotations:
+    policies.kyverno.io/title: Enforce Approved SLSA v1.1 BuildType URI
+    policies.kyverno.io/category: SLSA Build Level 3/4
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      Verifies that container SLSA v1 provenance attestations declare an approved BuildType URI.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: check-approved-buildtype
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/ravishkarathnayaka/enterprise-secure-app:*"
+          attestations:
+            - predicateType: https://slsa.dev/provenance/v1
+              conditions:
+                - any:
+                    - key: "{{ buildDefinition.buildType }}"
+                      operator: Equals
+                      value: "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1"
+                    - key: "{{ buildDefinition.buildType }}"
+                      operator: Equals
+                      value: "https://enterprise.supplychain.net/buildtypes/hermetic-microvm/v1"
