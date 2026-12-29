@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: slsa-v1-1-buildtype-catalog
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  buildtypes.json: |
+    {
+      "approved_build_types": [
+        "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
+        "https://enterprise.supplychain.net/buildtypes/hermetic-microvm/v1",
+        "https://enterprise.supplychain.net/buildtypes/wasm-component/v1"
+      ]
+    }
