@@ -1,0 +1,10 @@
+# Falco Ephemeral Debug Container & Interactive Shell Attach Detection
+- rule: Interactive Shell Spawned in Production Container
+  desc: Detect unexpected interactive shell execution inside distroless production pods
+  condition: >
+    spawned_process and container and proc.name in (sh, bash, ash, zsh, dash)
+    and container.name = "enterprise-secure-app"
+  output: >
+    Interactive shell spawned inside distroless container (user=%user.name proc=%proc.cmdline container=%container.name)
+  priority: CRITICAL
+  tags: [runtime, distroless, shell_spawn]
