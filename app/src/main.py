@@ -456,3 +456,16 @@ async def post_validate_vex(body: Dict[str, Any]) -> Dict[str, Any]:
     """Validates OpenVEX v0.2.0 statement schema and mandatory reachability justifications."""
     from src.vex_reachability import vex_reachability_validator
     return vex_reachability_validator.validate_statement(body)
+
+@app.post("/api/v1/tuf/verify", summary="Verify TUF Metadata Version and Freshness")
+async def post_verify_tuf(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Validates TUF role metadata against rollback, freeze, and threshold policies."""
+    from src.tuf_verifier import tuf_verifier
+    return tuf_verifier.verify_metadata(
+        role=body.get("role", ""),
+        version=int(body.get("version", 0)),
+        last_seen_version=int(body.get("last_seen_version", 0)),
+        expires_iso=body.get("expires_iso", ""),
+        signature_count=int(body.get("signature_count", 0)),
+        threshold=int(body.get("threshold", 1)),
+    )
