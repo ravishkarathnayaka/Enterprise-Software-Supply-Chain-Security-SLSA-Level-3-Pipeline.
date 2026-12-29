@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-privileged-ephemeral-debug
+  annotations:
+    policies.kyverno.io/title: Disallow Privileged Ephemeral Debug Containers
+    policies.kyverno.io/category: Runtime Hardening
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Prevents kubectl debug ephemeralContainers from bypassing PSS Restricted security contexts.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: validate-ephemeral-containers
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Ephemeral debug containers must remain non-privileged and run as non-root."
+        pattern:
+          spec:
+            =(ephemeralContainers):
+              - =(securityContext):
+                  =(privileged): false
+                  =(runAsNonRoot): true
