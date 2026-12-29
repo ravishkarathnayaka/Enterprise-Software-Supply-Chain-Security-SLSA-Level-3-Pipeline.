@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-tuf-root-version-annotation
+  annotations:
+    policies.kyverno.io/title: Audit TUF Root Metadata Version Pinning
+    policies.kyverno.io/category: Supply Chain Trust Root Governance
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Audits production deployments to ensure they record the verified TUF root metadata version.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: check-tuf-root-annotation
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Production Deployments should annotate supplychain.enterprise.io/tuf-root-version."
+        pattern:
+          metadata:
+            annotations:
+              supplychain.enterprise.io/tuf-root-version: "?*"
