@@ -1,0 +1,8 @@
+apiVersion: cosign.sigstore.dev/v1alpha1
+kind: TUFRootPinPolicy
+metadata:
+  name: enforce-pinned-tuf-root-v10
+spec:
+  minimumRootVersion: 10
+  rejectExpiredTimestamp: true
+  requireWitnessCosignatures: 3
