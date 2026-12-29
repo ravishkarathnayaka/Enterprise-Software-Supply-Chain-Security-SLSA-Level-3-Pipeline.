@@ -1,0 +1,14 @@
+# Gitleaks Rules for TUF Offline Private Keys and C2SP Witness Signing Keys
+[[rules]]
+id = "c2sp-witness-private-key"
+description = "C2SP Signed Note Private Signing Key Prefix"
+regex = '''PRIVATE\+KEY\+[a-zA-Z0-9._-]+\+[a-fA-F0-9]{8}\+[a-zA-Z0-9+/=]{40,}'''
+secretGroup = 0
+keywords = ["PRIVATE+KEY+"]
+
+[[rules]]
+id = "tuf-root-private-key-json"
+description = "Serialized TUF Offline Root Private Key Field"
+regex = '''(?i)"private"\s*:\s*"[a-fA-F0-9]{64,128}"'''
+secretGroup = 0
+keywords = ["\"private\""]
