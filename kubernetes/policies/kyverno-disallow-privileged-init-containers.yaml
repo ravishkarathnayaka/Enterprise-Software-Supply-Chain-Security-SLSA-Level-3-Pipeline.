@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-privileged-init-containers
+  annotations:
+    policies.kyverno.io/title: Disallow Privileged InitContainers
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      InitContainers must never run in privileged mode or escalate privileges during pod startup.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-init-containers-unprivileged
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "InitContainers must set securityContext.privileged=false and allowPrivilegeEscalation=false."
+        pattern:
+          spec:
+            =(initContainers):
+              - =(securityContext):
+                  =(privileged): false
+                  =(allowPrivilegeEscalation): false
