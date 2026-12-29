@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-system-priority-classes
+  annotations:
+    policies.kyverno.io/title: Disallow System-Critical PriorityClasses on App Pods
+    policies.kyverno.io/category: Resource Isolation & Fairness
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Prevents application workloads from claiming system-cluster-critical or system-node-critical scheduling priority.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-system-priority-class
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Application pods must not use system-cluster-critical or system-node-critical PriorityClasses."
+        pattern:
+          spec:
+            =(priorityClassName): "!system-*"
