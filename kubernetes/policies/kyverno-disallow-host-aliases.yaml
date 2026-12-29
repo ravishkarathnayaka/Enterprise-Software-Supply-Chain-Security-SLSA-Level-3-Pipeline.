@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-pod-host-aliases
+  annotations:
+    policies.kyverno.io/title: Disallow Pod HostAliases (/etc/hosts Injection)
+    policies.kyverno.io/category: DNS & Transport Integrity
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Blocks spec.hostAliases overrides that could redirect registry or Rekor DNS lookups.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-no-host-aliases
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Pod spec.hostAliases is prohibited to protect DNS resolution integrity."
+        pattern:
+          spec:
+            X(hostAliases): null
