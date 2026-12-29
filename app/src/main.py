@@ -480,3 +480,9 @@ async def post_verify_witness_quorum(body: Dict[str, Any]) -> Dict[str, Any]:
         root_hash=body.get("root_hash", ""),
         witness_names=body.get("witness_names", []),
     )
+
+@app.post("/api/v1/policy/mutation/run", summary="Execute Admission Policy Mutation Suite")
+async def post_run_policy_mutation() -> Dict[str, Any]:
+    """Executes synthetic security mutation tests to verify 100% admission policy kill-rate."""
+    from src.policy_mutator import policy_mutation_runner
+    return policy_mutation_runner.run_mutation_suite()
