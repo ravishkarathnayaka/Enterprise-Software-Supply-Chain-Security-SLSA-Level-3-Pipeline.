@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-witness-checkpoint-egress
+  namespace: enterprise-sec-pipeline
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: witness-verifier
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 443
