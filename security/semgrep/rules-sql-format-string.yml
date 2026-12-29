@@ -1,0 +1,14 @@
+rules:
+  - id: sql-fstring-query-injection
+    patterns:
+      - pattern-either:
+          - pattern: $CURSOR.execute(f"SELECT ...", ...)
+          - pattern: $CURSOR.execute(f"DELETE ...", ...)
+          - pattern: $CURSOR.execute(f"UPDATE ...", ...)
+    message: "Constructing SQL queries with f-strings exposes endpoints to SQL injection. Use bound parameters."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      category: security
+      technology: [python]
