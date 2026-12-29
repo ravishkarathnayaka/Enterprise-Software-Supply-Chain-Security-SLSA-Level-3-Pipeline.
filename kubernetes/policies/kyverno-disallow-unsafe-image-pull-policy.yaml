@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-image-pull-policy-always
+  annotations:
+    policies.kyverno.io/title: Require ImagePullPolicy Always or IfNotPresent with Digest
+    policies.kyverno.io/category: Supply Chain Node Cache Integrity
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Prevents Never pull policies that could silently execute stale unverified local node images.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: disallow-pull-policy-never
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "imagePullPolicy: Never is disallowed in production namespaces."
+        pattern:
+          spec:
+            containers:
+              - =(imagePullPolicy): "!Never"
