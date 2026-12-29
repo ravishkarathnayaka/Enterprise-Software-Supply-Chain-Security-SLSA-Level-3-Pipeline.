@@ -1,0 +1,9 @@
+# Falco Unauthorized Access to Host Containerd or KMS Unix Sockets
+- rule: Container Accessing Host Runtime or KMS Unix Socket
+  desc: Detect container processes opening containerd, docker, or cloud KMS agent Unix sockets
+  condition: >
+    open_read and container and (fd.name contains "containerd.sock" or fd.name contains "docker.sock" or fd.name contains "kms-provider.sock")
+  output: >
+    Unauthorized Unix socket probe detected (user=%user.name proc=%proc.name socket=%fd.name)
+  priority: CRITICAL
+  tags: [runtime, socket_escape, kms]
