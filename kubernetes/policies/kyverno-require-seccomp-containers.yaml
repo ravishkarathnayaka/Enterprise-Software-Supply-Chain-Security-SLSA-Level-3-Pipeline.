@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-unconfined-container-seccomp
+  annotations:
+    policies.kyverno.io/title: Disallow Unconfined Seccomp on Individual Containers
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Ensures individual container securityContext blocks never override pod seccomp to Unconfined.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-container-seccomp-unconfined
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Container seccompProfile.type must never be set to Unconfined."
+        pattern:
+          spec:
+            containers:
+              - =(securityContext):
+                  =(seccompProfile):
+                    type: "!Unconfined"
