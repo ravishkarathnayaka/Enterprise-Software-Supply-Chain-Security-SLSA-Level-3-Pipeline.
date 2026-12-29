@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tuf-and-witness-security-alerts
+  namespace: monitoring
+  labels:
+    role: alert-rules
+spec:
+  groups:
+    - name: tuf-witness.rules
+      rules:
+        - alert: TUFMetadataRollbackDetected
+          expr: increase(tuf_metadata_rollback_events_total[5m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "TUF metadata version rollback attempt blocked"
+        - alert: WitnessQuorumBelowThreshold
+          expr: transparency_witness_active_quorum < 3
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Active transparency log witness cosignature quorum dropped below 3"
