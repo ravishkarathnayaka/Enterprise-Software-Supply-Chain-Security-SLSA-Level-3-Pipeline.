@@ -469,3 +469,14 @@ async def post_verify_tuf(body: Dict[str, Any]) -> Dict[str, Any]:
         signature_count=int(body.get("signature_count", 0)),
         threshold=int(body.get("threshold", 1)),
     )
+
+@app.post("/api/v1/witness/quorum/verify", summary="Verify Transparency Log Witness Quorum")
+async def post_verify_witness_quorum(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Verifies C2SP transparency checkpoint satisfies independent witness cosignature quorum."""
+    from src.witness_quorum import witness_quorum_verifier
+    return witness_quorum_verifier.verify_checkpoint(
+        origin=body.get("origin", ""),
+        tree_size=int(body.get("tree_size", 0)),
+        root_hash=body.get("root_hash", ""),
+        witness_names=body.get("witness_names", []),
+    )
