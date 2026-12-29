@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tuf-metadata-auditor-ro
+  namespace: enterprise-sec-pipeline
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames:
+      - tuf-root-metadata-anchor
+      - transparency-witness-quorum
+      - slsa-v1-1-buildtype-catalog
+    verbs: ["get", "watch"]
