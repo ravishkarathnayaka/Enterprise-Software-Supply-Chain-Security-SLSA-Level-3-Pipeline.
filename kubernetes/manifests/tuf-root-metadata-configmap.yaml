@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tuf-root-metadata-anchor
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  tuf-policy.json: |
+    {
+      "spec_version": "1.0.31",
+      "root_version": 10,
+      "root_threshold": 3,
+      "timestamp_max_ttl_hours": 24,
+      "enforce_monotonic_version": true
+    }
