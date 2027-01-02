@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-host-users-namespace
+  annotations:
+    policies.kyverno.io/title: Enforce Container User Namespace Isolation
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Audits pods to adopt Kubernetes User Namespaces (hostUsers: false) for defense-in-depth kernel isolation.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: audit-host-users-false
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Consider setting spec.hostUsers: false for Linux user namespace UID remapping."
+        pattern:
+          spec:
+            hostUsers: false
