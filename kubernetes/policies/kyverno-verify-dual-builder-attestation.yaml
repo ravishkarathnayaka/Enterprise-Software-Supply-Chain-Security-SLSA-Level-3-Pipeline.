@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-dual-builder-convergence
+  annotations:
+    policies.kyverno.io/title: Verify Dual-Builder Reproducible Convergence Attestation
+    policies.kyverno.io/category: SLSA Build Level 4
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      Ensures production container images carry a verified dual-builder convergence attestation.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-dual-builder-predicate
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/ravishkarathnayaka/enterprise-secure-app:*"
+          attestations:
+            - predicateType: https://enterprise.supplychain.net/attestation/reproducibility/v1
+              conditions:
+                - all:
+                    - key: "{{ converged }}"
+                      operator: Equals
+                      value: true
