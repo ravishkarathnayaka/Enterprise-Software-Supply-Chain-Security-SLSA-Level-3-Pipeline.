@@ -1,0 +1,9 @@
+# Falco LD_PRELOAD / /etc/ld.so.preload Shared Library Injection Detection
+- rule: Container Shared Library Preload Tampering
+  desc: Detect modification of /etc/ld.so.preload or dynamic linker injection inside containers
+  condition: >
+    open_write and container and fd.name = "/etc/ld.so.preload"
+  output: >
+    Dynamic linker preload tampering detected in container (user=%user.name proc=%proc.name container=%container.name)
+  priority: CRITICAL
+  tags: [runtime, library_injection, integrity]
