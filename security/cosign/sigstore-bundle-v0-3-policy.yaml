@@ -1,0 +1,10 @@
+apiVersion: cosign.sigstore.dev/v1alpha1
+kind: OfflineBundleVerificationPolicy
+metadata:
+  name: enforce-sigstore-bundle-v0-3
+spec:
+  mediaType: "application/vnd.dev.sigstore.bundle+json;version=0.3"
+  requireFulcioCertificate: true
+  requireRekorInclusionProof: true
+  requireSignedTimestamp: true
+  offlineMode: true
