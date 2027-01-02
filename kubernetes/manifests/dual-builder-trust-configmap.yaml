@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dual-builder-convergence-config
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  builders.json: |
+    {
+      "require_distinct_builders": true,
+      "builders": [
+        "https://github.com/actions/runner/hermetic-amd64",
+        "https://enterprise.supplychain.net/builders/microvm-arm64"
+      ]
+    }
