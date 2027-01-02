@@ -1,0 +1,12 @@
+rules:
+  - id: unsafe-tarfile-extractall-zipslip
+    patterns:
+      - pattern: $TAR.extractall(...)
+      - pattern-not: $TAR.extractall(..., filter="data", ...)
+    message: "Calling tarfile.extractall without filter='data' allows path traversal (Zip Slip) extraction attacks."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-22: Path Traversal"
+      category: security
+      technology: [python]
