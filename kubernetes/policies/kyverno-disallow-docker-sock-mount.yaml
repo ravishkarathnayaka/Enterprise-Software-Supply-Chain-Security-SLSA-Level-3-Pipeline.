@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-container-runtime-socket-mount
+  annotations:
+    policies.kyverno.io/title: Disallow Container Runtime Socket Mounts
+    policies.kyverno.io/category: Container Escape Prevention
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      Prohibits mounting docker.sock, containerd.sock, or crio.sock into any pod container.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-runtime-sock-paths
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Mounting container runtime sockets (docker.sock, containerd.sock, crio.sock) is strictly forbidden."
+        pattern:
+          spec:
+            =(volumes):
+              - =(hostPath):
+                  path: "!*docker.sock & !*containerd.sock & !*crio.sock"
