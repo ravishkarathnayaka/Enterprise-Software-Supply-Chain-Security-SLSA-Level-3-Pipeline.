@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: bound-termination-grace-period
+  annotations:
+    policies.kyverno.io/title: Cap Pod TerminationGracePeriodSeconds for Rapid Eviction
+    policies.kyverno.io/category: Incident Containment
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Caps terminationGracePeriodSeconds at 60s so compromised workloads cannot stall forensic eviction.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-termination-grace-ceiling
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "spec.terminationGracePeriodSeconds must not exceed 60 seconds."
+        pattern:
+          spec:
+            =(terminationGracePeriodSeconds): "<=60"
