@@ -524,3 +524,9 @@ async def post_check_dependency_cooldown(body: Dict[str, Any]) -> Dict[str, Any]
         is_security_patch=bool(body.get("is_security_patch", False)),
         dual_reviewed=bool(body.get("dual_reviewed", False)),
     )
+
+@app.post("/api/v1/sigstore/bundle/validate", summary="Validate Sigstore Bundle v0.3 Structure")
+async def post_validate_sigstore_bundle(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Validates self-contained Sigstore v0.3 offline verification material completeness."""
+    from src.sigstore_bundle_validator import sigstore_bundle_validator
+    return sigstore_bundle_validator.validate_bundle(body)
