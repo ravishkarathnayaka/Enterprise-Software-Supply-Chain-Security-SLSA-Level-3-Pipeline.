@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: guac-and-runtime-attestation-alerts
+  namespace: monitoring
+  labels:
+    role: alert-rules
+spec:
+  groups:
+    - name: runtime-attestation.rules
+      rules:
+        - alert: RevokedDigestRunningInCluster
+          expr: runtime_attestation_revoked_workloads_total > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Running workload matches revoked container image digest"
+        - alert: DualBuilderDivergenceDetected
+          expr: increase(dual_builder_digest_divergence_total[1h]) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Independent hermetic builders emitted divergent SHA-256 digests"
