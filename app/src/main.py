@@ -495,3 +495,12 @@ async def post_check_credential_ttl(body: Dict[str, Any]) -> Dict[str, Any]:
         credential_class=body.get("credential_class", ""),
         ttl_seconds=int(body.get("ttl_seconds", 0)),
     )
+
+@app.post("/api/v1/graph/blast-radius", summary="Query GUAC Artifact Blast-Radius Impact")
+async def post_guac_blast_radius(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Computes impacted microservices for a target package across cataloged SBOMs."""
+    from src.guac_graph import guac_lineage_graph
+    return guac_lineage_graph.find_blast_radius(
+        target_package=body.get("target_package", ""),
+        service_sboms=body.get("service_sboms", {}),
+    )
