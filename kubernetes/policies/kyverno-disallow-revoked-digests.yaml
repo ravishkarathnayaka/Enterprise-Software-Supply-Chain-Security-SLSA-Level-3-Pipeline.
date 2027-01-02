@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-revoked-image-digests
+  annotations:
+    policies.kyverno.io/title: Block Revoked or Compromised Container Digests
+    policies.kyverno.io/category: Incident Containment & Revocation
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      Blocks scheduling of container images explicitly listed in the cluster emergency revocation denylist.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-known-revoked-placeholder
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Container image digest is revoked and barred from cluster scheduling."
+        pattern:
+          spec:
+            containers:
+              - image: "!*@sha256:0000000000000000000000000000000000000000000000000000000000000000"
