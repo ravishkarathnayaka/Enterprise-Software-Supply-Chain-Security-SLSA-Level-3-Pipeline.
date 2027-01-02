@@ -1,0 +1,15 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: runtime-attestation-auditor
+  namespace: enterprise-sec-pipeline
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames:
+      - emergency-revoked-digests
+      - dual-builder-convergence-config
+    verbs: ["get", "watch"]
