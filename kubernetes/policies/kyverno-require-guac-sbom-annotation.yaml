@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-guac-lineage-indexing
+  annotations:
+    policies.kyverno.io/title: Audit GUAC Lineage Indexing Metadata
+    policies.kyverno.io/category: Supply Chain Observability
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Audits production Deployments to ensure their SBOM digests are indexed in the GUAC lineage graph.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: check-guac-indexed-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Deployments should carry label supplychain.enterprise.io/guac-indexed=true."
+        pattern:
+          metadata:
+            labels:
+              supplychain.enterprise.io/guac-indexed: "true"
