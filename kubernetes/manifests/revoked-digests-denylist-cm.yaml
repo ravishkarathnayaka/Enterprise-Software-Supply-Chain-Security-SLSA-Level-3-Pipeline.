@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: emergency-revoked-digests
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  revoked.json: |
+    {
+      "schema_version": "1.0",
+      "revoked_digests": [
+        "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "enforcement_action": "QUARANTINE_AND_EVICT"
+    }
