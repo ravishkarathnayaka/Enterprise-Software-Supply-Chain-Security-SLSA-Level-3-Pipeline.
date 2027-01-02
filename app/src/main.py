@@ -513,3 +513,14 @@ async def post_verify_dual_builder(body: Dict[str, Any]) -> Dict[str, Any]:
         builder_a=body.get("builder_a", {}),
         builder_b=body.get("builder_b", {}),
     )
+
+@app.post("/api/v1/dependencies/cooldown/check", summary="Evaluate 72-Hour Package Cool-Down Gate")
+async def post_check_dependency_cooldown(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Evaluates whether a candidate package satisfies the 72-hour quarantine cool-down policy."""
+    from src.dependency_cooldown import dependency_cooldown_gate
+    return dependency_cooldown_gate.evaluate_package(
+        package_name=body.get("package_name", ""),
+        hours_since_publish=int(body.get("hours_since_publish", 0)),
+        is_security_patch=bool(body.get("is_security_patch", False)),
+        dual_reviewed=bool(body.get("dual_reviewed", False)),
+    )
