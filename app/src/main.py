@@ -504,3 +504,12 @@ async def post_guac_blast_radius(body: Dict[str, Any]) -> Dict[str, Any]:
         target_package=body.get("target_package", ""),
         service_sboms=body.get("service_sboms", {}),
     )
+
+@app.post("/api/v1/reproducibility/dual-builder", summary="Verify Dual-Builder Digest Convergence")
+async def post_verify_dual_builder(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Verifies bit-for-bit SHA-256 digest convergence across two independent hermetic builders."""
+    from src.dual_builder_verifier import dual_builder_verifier
+    return dual_builder_verifier.verify_convergence(
+        builder_a=body.get("builder_a", {}),
+        builder_b=body.get("builder_b", {}),
+    )
