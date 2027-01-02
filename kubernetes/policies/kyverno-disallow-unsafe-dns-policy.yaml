@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-custom-dns-nameservers
+  annotations:
+    policies.kyverno.io/title: Restrict Pod DNS Resolution to Cluster CoreDNS
+    policies.kyverno.io/category: DNS Poisoning Prevention
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Prevents pods from injecting rogue external dnsConfig nameservers bypassing hardened CoreDNS.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-custom-nameservers
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Custom spec.dnsConfig.nameservers are disallowed; resolve exclusively via cluster CoreDNS."
+        pattern:
+          spec:
+            =(dnsConfig):
+              X(nameservers): null
