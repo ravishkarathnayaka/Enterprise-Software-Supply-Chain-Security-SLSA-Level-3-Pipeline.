@@ -1,0 +1,9 @@
+# Falco Process Memory Scraping via /proc/*/mem Detection
+- rule: Unauthorized Read of Process Memory Pseudo-File
+  desc: Detect container processes attempting to read /proc/*/mem to harvest runtime signing keys
+  condition: >
+    open_read and container and fd.name glob "/proc/*/mem"
+  output: >
+    Process memory scraping attempt detected (user=%user.name proc=%proc.name target=%fd.name container=%container.name)
+  priority: CRITICAL
+  tags: [runtime, credential_theft, memory]
