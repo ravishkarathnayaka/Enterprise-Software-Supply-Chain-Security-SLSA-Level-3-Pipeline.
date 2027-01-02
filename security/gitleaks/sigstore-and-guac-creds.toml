@@ -1,0 +1,14 @@
+# Gitleaks Rules for GUAC Graph DB Credentials and Offline Bundle Encryption Keys
+[[rules]]
+id = "guac-neo4j-password-literal"
+description = "Hardcoded GUAC Graph Database Credential"
+regex = '''(?i)(?:guac_db_password|neo4j_auth)[\s]*[=:][\s]*['"][a-zA-Z0-9_\-/:]{12,64}['"]'''
+secretGroup = 0
+keywords = ["guac_db_password", "neo4j_auth"]
+
+[[rules]]
+id = "offline-bundle-hmac-secret"
+description = "Hardcoded Air-Gapped Bundle Signing Key Literal"
+regex = '''(?i)(?:bundle_signing_secret|airgap_hmac_key)[\s]*[=:][\s]*['"][a-zA-Z0-9_\-]{32,64}['"]'''
+secretGroup = 0
+keywords = ["bundle_signing_secret", "airgap_hmac_key"]
