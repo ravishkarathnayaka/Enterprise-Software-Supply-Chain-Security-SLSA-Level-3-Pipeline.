@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dependency-cooldown-policy
+  namespace: enterprise-sec-pipeline
+immutable: true
+data:
+  cooldown.json: |
+    {
+      "minimum_soak_hours": 72,
+      "new_package_min_age_days": 30,
+      "allow_dual_reviewed_security_patch": true
+    }
