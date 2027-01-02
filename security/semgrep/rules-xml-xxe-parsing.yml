@@ -1,0 +1,13 @@
+rules:
+  - id: unsafe-xml-etree-parsing
+    patterns:
+      - pattern-either:
+          - pattern: xml.etree.ElementTree.parse(...)
+          - pattern: xml.etree.ElementTree.fromstring(...)
+    message: "Standard xml.etree.ElementTree is vulnerable to XML entity expansion (XXE/Billion Laughs). Use defusedxml."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-611: Improper Restriction of XML External Entity Reference"
+      category: security
+      technology: [python]
