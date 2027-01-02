@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-cnsa-tls-redirect
+  annotations:
+    policies.kyverno.io/title: Enforce HTTPS Redirect on Production Ingresses
+    policies.kyverno.io/category: CNSA 2.0 Transport Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Ensures all Ingress definitions force HTTPS redirects and disallow plaintext HTTP downgrade.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-force-ssl-redirect
+      match:
+        any:
+          - resources:
+              kinds:
+                - Ingress
+      validate:
+        message: "Ingress must enable nginx.ingress.kubernetes.io/force-ssl-redirect='true'."
+        pattern:
+          metadata:
+            annotations:
+              nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
