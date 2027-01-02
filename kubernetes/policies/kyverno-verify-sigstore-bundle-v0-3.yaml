@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: audit-sigstore-bundle-v0-3-annotation
+  annotations:
+    policies.kyverno.io/title: Audit Sigstore Bundle v0.3 Offline Verification Support
+    policies.kyverno.io/category: Air-Gapped Supply Chain Security
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Audits production Deployments to confirm offline Sigstore Bundle v0.3 referrer verification.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: check-sigstore-bundle-annotation
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - enterprise-sec-pipeline
+      validate:
+        message: "Deployments should annotate supplychain.enterprise.io/sigstore-bundle-version: v0.3."
+        pattern:
+          metadata:
+            annotations:
+              supplychain.enterprise.io/sigstore-bundle-version: "v0.3"
